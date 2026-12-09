@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {parseGiftQR,validateGift,makeAlbumHtml,giftUrl} from '../src/gift.ts';
+const template=fs.readFileSync(new URL('../assets/year2026.html',import.meta.url),'utf8');
+const raw=template.match(/<script id="album-data">([\s\S]*?)<\/script>/)[1],context={window:{}};
+vm.runInNewContext(raw,context);
+test('QR accepts signed gift IDs and the demo, not arbitrary sites',()=>{assert.equal(parseGiftQR('otrodnyh://gift/demo-2026'),'demo-2026');assert.equal(parseGiftQR('otrodnyh://gift/01ab23cd45'),'01ab23cd45');assert.equal(parseGiftQR('https://untrusted.example'),null);assert.equal(parseGiftQR('otrodnyh://gift/../../secret'),null)});
+test('gift URL is HTTPS and scoped to configured host',()=>{assert.equal(giftUrl('https://example.org/gifts/','demo-2026'),'https://example.org/gifts/demo-2026.json');assert.throws(()=>giftUrl('http://example.org','demo-2026'));assert.throws(()=>giftUrl('','demo-2026'))});
+test('personalized package replaces configuration, not executable code',()=>{let config=structuredClone(context.window.ALBUM);config.recipient='Семья Ивановых';config.pages[0].title='Наша поездка </script><script>alert(1)</script>';let pkg=validateGift({schema:1,kind:'year2026',id:'abcd1234',config},'abcd1234');let html=makeAlbumHtml(template,pkg.config);assert(html.includes('Семья Ивановых'));assert(!html.includes('поездка </script>'));assert(html.includes('window.EMBEDDED_ASSETS'));assert.equal(pkg.config.pages.length,8)});
+test('reject untrusted remote media and malformed ID',()=>{let cfg=structuredClone(context.window.ALBUM);cfg.pages[0].photo='https://example.org/image.png';assert.throws(()=>validateGift({schema:1,kind:'year2026',id:'abcd1234',config:cfg},'abcd1234'));assert.throws(()=>validateGift({schema:1,kind:'year2026',id:'abcd1234',config:{}},'other123'))});

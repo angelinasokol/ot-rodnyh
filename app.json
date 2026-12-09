@@ -1,0 +1,28 @@
+{
+ "expo": {
+   "name": "От родных",
+   "slug": "ot-rodnyh",
+   "version": "1.0.0",
+   "scheme": "otrodnyh",
+   "orientation": "default",
+   "icon": "./assets/icon.png",
+   "userInterfaceStyle": "light",
+   "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.angelinavorxor.otrodnyh",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Камера нужна только для сканирования QR-кода подарка."
+      }
+   },
+   "android": {
+      "package": "com.angelinavorxor.otrodnyh",
+      "permissions": ["android.permission.CAMERA"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "adaptiveIcon": {"foregroundImage":"./assets/adaptive-icon.png","backgroundColor":"#173D32"}
+   },
+   "plugins": [
+      "expo-asset",
+      ["expo-camera",{"cameraPermission":"Разрешите сканировать QR-код подарка.","recordAudioAndroid":false,"barcodeScannerEnabled":true}]
+   ]
+ }
+}
